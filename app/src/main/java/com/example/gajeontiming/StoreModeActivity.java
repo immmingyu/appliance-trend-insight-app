@@ -108,6 +108,16 @@ public class StoreModeActivity extends AppCompatActivity {
                 if (uri != null) recognize(uri);
             });
 
+    /**
+     * 파일에서 고르기 (시스템 파일 선택기). 사진 선택기에는 다운로드 폴더가 안 보여서,
+     * 다운로드 · 문서 등 모든 폴더의 이미지를 고를 수 있게 따로 둔다.
+     */
+    private final ActivityResultLauncher<String[]> pickFile = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(),
+            uri -> {
+                if (uri != null) recognize(uri);
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -135,6 +145,7 @@ public class StoreModeActivity extends AppCompatActivity {
         recognizer = TextRecognition.getClient(new KoreanTextRecognizerOptions.Builder().build());
 
         findViewById(R.id.store_camera).setOnClickListener(v -> openCamera());
+        findViewById(R.id.store_files).setOnClickListener(v -> pickFile.launch(new String[]{"image/*"}));
         findViewById(R.id.store_gallery).setOnClickListener(v -> pickImage.launch(
                 new PickVisualMediaRequest.Builder()
                         .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)

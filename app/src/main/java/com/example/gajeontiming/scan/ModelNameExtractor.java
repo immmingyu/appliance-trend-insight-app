@@ -27,9 +27,17 @@ public final class ModelNameExtractor {
     private static final Pattern HAS_DIGIT = Pattern.compile("[0-9]");
     /** 단위가 붙은 숫자: 220V, 60HZ, 17KG, 1500W, 300L, 55INCH, 5KWH 등 */
     private static final Pattern UNIT_ONLY = Pattern.compile(
-            "^[0-9.,/\\-]+(V|HZ|KG|G|W|KW|KWH|L|ML|MM|CM|M|INCH|IN|DB|RPM|EA|P|K)$");
+            "^[0-9.,/\\-]+(V|HZ|KG|G|W|KW|KWH|L|ML|MM|CM|M|INCH|IN|DB|RPM|EA|P|K|PA|KPA)$");
     /** 날짜 · 시간 */
     private static final Pattern DATE_LIKE = Pattern.compile("^\\d{2,4}[.\\-/]\\d{1,2}([.\\-/]\\d{1,2})?$");
+
+    /**
+     * 이름형 모델명: 코드 없이 "P70 Pro Ultra", "S9 MaxV Ultra"처럼 파는 제품.
+     * 영문 1~3자 + 숫자 1~3자(+영문 1자)로 된 짧은 이름 뒤에, 같은 줄의 영문 단어를 최대 3개까지 붙인다.
+     * 매장 모드 테스트(모바 P70 Pro Ultra 가격표)에서 코드형만 읽던 빈틈을 찾아 추가했다.
+     */
+    private static final Pattern NAME_MODEL = Pattern.compile(
+            "(?<![A-Za-z0-9])([A-Za-z]{1,3}[0-9]{1,3}[A-Za-z]?)((?:[ ]+[A-Za-z][A-Za-z0-9+]{0,9}){0,3})(?![A-Za-z0-9])");
 
     private ModelNameExtractor() { }
 
@@ -64,7 +72,33 @@ public final class ModelNameExtractor {
             candidates.add(e.getKey());
             if (candidates.size() == 5) break;    // 후보는 최대 5개
         }
+        // 코드형 뒤에 이름형 모델명 (예: "P70 Pro Ultra"). 코드형이 하나도 없을 때 특히 쓸모 있다
+        for (String name : nameModels(recognizedText)) {
+            if (candidates.size() == 5) break;
+            if (!candidates.contains(name)) candidates.add(name);
+        }
         return new Result(candidates, Categories.detect(recognizedText));
+    }
+
+    /**
+     * 이름형 모델명 후보들. 줄마다 찾고, 영문 단어가 더 많이 붙은(더 구체적인) 것을 앞에 둔다.
+     * 단위가 붙은 숫자(220V · 60Hz)는 영문으로 시작하지 않으므로 자연히 빠진다.
+     */
+    static List<String> nameModels(String text) {
+        List<String> found = new ArrayList<>();
+        if (text == null) return found;
+        for (String line : text.split("\\n")) {
+            java.util.regex.Matcher m = NAME_MODEL.matcher(line);
+            while (m.find()) {
+                String head = m.group(1);
+                String tail = m.group(2) == null ? "" : m.group(2).trim().replaceAll("[ ]+", " ");
+                if (tail.isEmpty()) continue;                      // "P70" 하나만으로는 너무 짧아 검색이 흐려진다
+                String name = head.toUpperCase(Locale.ROOT).charAt(0) + head.substring(1) + " " + tail;
+                if (!found.contains(name)) found.add(name);
+            }
+        }
+        found.sort((a, b) -> b.split(" ").length - a.split(" ").length);
+        return found;
     }
 
     /** 앞뒤 기호를 떼고 대문자로. 글자 인식이 자주 헷갈리는 모양은 그대로 둔다 (사용자가 고칠 수 있음) */
@@ -85,7 +119,8 @@ public final class ModelNameExtractor {
      */
     public static String modelFromTitle(String title) {
         for (String c : extract(title).candidates) {
-            if (c.length() >= 8) return c;
+            // 코드형만 (이름형 "S9 MaxV Ultra"는 띄어쓰기가 있어 제외 → 제목 전체로 검색하는 원래 동작 유지)
+            if (c.length() >= 8 && c.indexOf(' ') < 0) return c;
         }
         return null;
     }

@@ -59,6 +59,15 @@
                         android:layout_weight="1"
                         android:text="@string/store_gallery" />
                 </LinearLayout>
+
+                <!-- 사진 선택기에 안 보이는 다운로드 폴더 등에서 고르기 (시스템 파일 선택기) -->
+                <Button
+                    android:id="@+id/store_files"
+                    style="@style/Widget.Gajeon.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:text="@string/store_files" />
             </LinearLayout>
 
             <ImageView

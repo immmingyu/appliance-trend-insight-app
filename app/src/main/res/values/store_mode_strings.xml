@@ -5,6 +5,7 @@
     <string name="store_guide">매장 가격표를 찍으면 모델명을 읽어서 지금 사도 되는지 바로 알려드려요.\n모델명이 크고 선명하게 보이게 찍어 주세요.</string>
     <string name="store_camera">가격표 찍기</string>
     <string name="store_gallery">사진에서 고르기</string>
+    <string name="store_files">다운로드 폴더 등 파일에서 고르기</string>
     <string name="store_camera_failed">카메라를 열 수 없어요. 사진에서 골라 주세요</string>
     <string name="store_reading">가격표 글자를 읽는 중…</string>
     <string name="store_read_failed">사진을 읽지 못했어요. 다시 찍어 주세요.</string>
