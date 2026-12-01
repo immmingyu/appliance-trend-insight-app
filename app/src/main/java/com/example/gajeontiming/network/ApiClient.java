@@ -20,7 +20,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class ApiClient {
 
     // 서버 주소. 끝의 '/'를 지우지 말 것 (Retrofit 규칙)
-    public static final String BASE_URL = "https://appliance-trend-insight.onrender.com/";
+    public static final String BASE_URL = "https://api-gajeon.junyoungp.dev/";
 
     private static ApiService service;
     private static Context appContext;
