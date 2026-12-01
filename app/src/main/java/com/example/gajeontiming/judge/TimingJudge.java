@@ -144,16 +144,23 @@ public final class TimingJudge {
             if (launchDiscPct >= 30) p5 = 10;
             else if (launchDiscPct >= 15) p5 = 5;
             else if (launchDiscPct < 5) p5 = -5;
-            if (p5 != 0) {
-                reasons.add(new Reason(String.format(Locale.KOREA, "출시가보다 %.0f%% %s",
-                        Math.max(0, launchDiscPct), p5 < 0 ? "할인된 정도라 아직 할인 전이에요" : "할인됐어요"), p5));
-            }
+            if (p5 != 0) reasons.add(new Reason(launchText(launchDiscPct, p5), p5));
             score += p5;
         }
 
         score = clamp(score, 0, 100);
         reasons.sort((a, b) -> Math.abs(b.points) - Math.abs(a.points));
         return new Result(score, grade(score), reasons, valid.size() >= MIN_RELIABLE_DAYS);
+    }
+
+    /**
+     * 출시가 대비 근거 문구. 예전에는 할인이 없을 때도 "출시가보다 0% 할인된 정도라"처럼 어색하게 나와서
+     * (발표 준비 캡처에서 발견) 할인이 거의 없을 때는 "출시가 그대로"로 말한다.
+     */
+    static String launchText(double pct, int points) {
+        if (points > 0) return String.format(Locale.KOREA, "출시가보다 %.0f%% 할인됐어요", pct);
+        if (pct < 1) return "아직 출시가 그대로라 할인이 시작되면 내려갈 수 있어요";
+        return String.format(Locale.KOREA, "출시가보다 %.0f%%만 내려서 아직 할인 전이에요", pct);
     }
 
     static String grade(int score) {

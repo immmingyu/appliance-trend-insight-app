@@ -99,4 +99,14 @@ public class TimingJudgeTest {
         assertEquals("조금 지켜보세요", TimingJudge.grade(40));
         assertEquals("기다리세요", TimingJudge.grade(39));
     }
+
+    /** 발표 준비 캡처에서 발견: 할인이 없을 때 "출시가보다 0% 할인된 정도라"로 어색하게 나오던 문구 */
+    @Test
+    public void 출시가_근거_문구는_자연스럽게() {
+        assertEquals("아직 출시가 그대로라 할인이 시작되면 내려갈 수 있어요", TimingJudge.launchText(0.0, -5));
+        assertEquals("출시가보다 3%만 내려서 아직 할인 전이에요", TimingJudge.launchText(3.2, -5));
+        assertEquals("출시가보다 32% 할인됐어요", TimingJudge.launchText(32.0, 10));
+        TimingJudge.Result r = TimingJudge.judge(line(1_000_000, 1_000_000, 30), 1_000_000, 0.0, null);
+        assertFalse(hasReason(r, "0%"));
+    }
 }
