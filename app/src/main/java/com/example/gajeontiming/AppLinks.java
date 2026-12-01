@@ -7,9 +7,9 @@ package com.example.gajeontiming;
  */
 public final class AppLinks {
     /** 개인정보처리방침 웹페이지 (Play Console의 개인정보처리방침 URL과 같아야 한다) */
-    public static final String PRIVACY_URL = "https://appliance-trend-insight.vercel.app/privacy";
+    public static final String PRIVACY_URL = "https://gajeon.junyoungp.dev/privacy";
     /** 이용약관 웹페이지 */
-    public static final String TERMS_URL = "https://appliance-trend-insight.vercel.app/terms";
+    public static final String TERMS_URL = "https://gajeon.junyoungp.dev/terms";
     /** 문의 받을 이메일 주소 */
     public static final String SUPPORT_EMAIL = "gajeonmussang@gmail.com";
     private AppLinks() { }
