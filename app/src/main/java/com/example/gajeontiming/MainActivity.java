@@ -44,6 +44,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.gajeontiming.adapter.RecentAdapter;
 import com.example.gajeontiming.adapter.TrendAdapter;
+import com.example.gajeontiming.adapter.TrendRowAdapter;
 import com.example.gajeontiming.alert.ApprovalCheckWorker;
 import com.example.gajeontiming.alert.PushTokens;
 import com.example.gajeontiming.auth.AccountAware;
@@ -98,7 +99,8 @@ public class MainActivity extends AppCompatActivity implements AccountAware {
     private TextView stateText;
     private Button retryButton;
     private EditText searchInput;
-    private TrendAdapter adapter;
+    private TrendRowAdapter adapter;
+    private android.widget.Button trendMore;
     private TextView recentTitle;
     private RecyclerView recentList;
     private RecentAdapter recentAdapter;
@@ -126,13 +128,12 @@ public class MainActivity extends AppCompatActivity implements AccountAware {
 
         // 검색: 키보드의 검색 키 또는 돋보기 버튼
         searchButton.setOnClickListener(v -> search());
+        // 홈 C: 검색창 오른쪽 주황 동그라미 = 가격표 찍기 (매장 모드). 모델명만 읽는 스캔(F-16)은 매장 모드 · ☰ 메뉴에서
         findViewById(R.id.home_scan_button).setOnClickListener(v ->
-                startActivity(new Intent(this, ScanActivity.class)));   // F-16 모델명 스캔
-        // 확장: 홈의 매장 모드 카드 → 매장 모드 (카드 전체와 버튼 모두)
-        findViewById(R.id.home_store_card).setOnClickListener(v ->
                 startActivity(new Intent(this, StoreModeActivity.class)));
-        findViewById(R.id.home_store_button).setOnClickListener(v ->
-                startActivity(new Intent(this, StoreModeActivity.class)));
+        // 홈 C: 오른쪽 위 종 = 가격 알림
+        findViewById(R.id.home_alert_button).setOnClickListener(v ->
+                startActivity(new Intent(this, AlertListActivity.class)));
         searchInput.setOnEditorActionListener((v, actionId, event) -> {
             boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
                     && event.getAction() == KeyEvent.ACTION_DOWN;
@@ -143,11 +144,17 @@ public class MainActivity extends AppCompatActivity implements AccountAware {
             return false;
         });
 
-        setupCategories();
+        setupCategoryGrid();
         setupRecent();
 
-        adapter = new TrendAdapter(this::onTrendClick);
+        // 홈 C4: 트렌드는 카드 하나 안의 같은 크기 줄 (예전 목록은 TrendAdapter로 남겨 둠)
+        adapter = new TrendRowAdapter(this::onTrendClick);
         list.setLayoutManager(new LinearLayoutManager(this));
+        trendMore = findViewById(R.id.home_trend_more);
+        trendMore.setOnClickListener(v -> {
+            adapter.setExpanded(!adapter.isExpanded());
+            bindTrendMore();
+        });
         list.setAdapter(adapter);
 
         swipe.setOnRefreshListener(this::loadTrend);   // 아래로 당겨서 새로고침
@@ -594,13 +601,47 @@ public class MainActivity extends AppCompatActivity implements AccountAware {
 
     // ── F-03 카테고리 ─────────────────────────────────────────
 
-    private void setupCategories() {
-        ChipGroup group = findViewById(R.id.home_category_group);
-        for (String name : Categories.ALL) {
-            Chip chip = new Chip(this);
-            chip.setText(name);
-            chip.setOnClickListener(v -> openProductList(name, name));
-            group.addView(chip);
+    /** 홈 C4: 트렌드가 5개보다 많을 때만 "10위까지 보기 / 5위까지만 보기" 버튼을 보인다 */
+    private void bindTrendMore() {
+        boolean many = adapter.getTotalCount() > TrendRowAdapter.COLLAPSED_COUNT;
+        trendMore.setVisibility(many ? View.VISIBLE : View.GONE);
+        trendMore.setText(adapter.isExpanded() ? R.string.home_c4_less : R.string.home_c4_more);
+    }
+
+    /** 홈 C: 품목 아이콘 칸. 7개 품목 + "전체"(☰ 메뉴의 품목 목록을 펼쳐서 연다) */
+    private static final String[] GRID_CATEGORIES = {"에어컨", "냉장고", "세탁기", "로봇청소기", "건조기", "공기청정기", "TV"};
+    private static final int[] GRID_ICONS = {
+            R.drawable.ic_cat_aircon, R.drawable.ic_cat_fridge, R.drawable.ic_cat_washer, R.drawable.ic_cat_robot,
+            R.drawable.ic_cat_dryer, R.drawable.ic_cat_purifier, R.drawable.ic_cat_tv
+    };
+
+    private void setupCategoryGrid() {
+        android.widget.GridLayout grid = findViewById(R.id.home_category_grid);
+        android.view.LayoutInflater inflater = android.view.LayoutInflater.from(this);
+        for (int i = 0; i <= GRID_CATEGORIES.length; i++) {
+            View cell = inflater.inflate(R.layout.item_home_category, grid, false);
+            android.widget.ImageView icon = cell.findViewById(R.id.category_icon);
+            TextView name = cell.findViewById(R.id.category_name);
+            if (i < GRID_CATEGORIES.length) {
+                String category = GRID_CATEGORIES[i];
+                icon.setImageResource(GRID_ICONS[i]);
+                name.setText(category);
+                cell.setOnClickListener(v -> openProductList(category, category));
+            } else {
+                icon.setImageResource(R.drawable.ic_cat_more);
+                name.setText(R.string.home_c_all_categories);
+                cell.setOnClickListener(v -> {
+                    setCategoriesOpen(true);
+                    drawer.openDrawer(GravityCompat.START);
+                });
+            }
+            // GridLayout에서 칸 너비를 똑같이 나누려면 코드로 넣을 때도 columnWeight를 줘야 한다
+            android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED),
+                    android.widget.GridLayout.spec(android.widget.GridLayout.UNDEFINED, 1f));
+            lp.width = 0;
+            lp.setMargins(0, 0, 0, getResources().getDimensionPixelSize(R.dimen.space_2));
+            grid.addView(cell, lp);
         }
     }
 
@@ -646,6 +687,7 @@ public class MainActivity extends AppCompatActivity implements AccountAware {
             TrendResponse cached = TrendCache.load(this);
             if (cached != null) {
                 adapter.setItems(cached.items);
+                bindTrendMore();
                 showList();
                 showingList = true;
             }
@@ -674,6 +716,7 @@ public class MainActivity extends AppCompatActivity implements AccountAware {
                     finishLoading();
                     TrendCache.save(MainActivity.this, body);
                     adapter.setItems(body.items);
+                    bindTrendMore();
                     showList();
                 }
             }

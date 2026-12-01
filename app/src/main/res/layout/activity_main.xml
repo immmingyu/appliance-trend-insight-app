@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    홈 화면. 검색이 중심이고, 나머지 기능(AI 추천 · AI 상담 · 가격 알림 · 마이페이지)은 왼쪽 위 ☰ 메뉴에 있다.
-    위에서부터: 툴바(☰) → 인사 · 검색창 → 카테고리 → 최근 본 제품(있을 때만) → 트렌드 TOP10
+    홈 화면 (C4 시안: 검색 중심 + 트렌드 같은 크기 목록). 나머지 기능은 왼쪽 위 ☰ 메뉴에 있다.
+    위에서부터: 툴바(☰ · 가격 알림) → 앱 이름 · 큰 질문 → 큰 검색창(돋보기 · 가격표 찍기) → 품목 아이콘 8칸
+    → 트렌드 TOP10 목록(5위까지, 펼치면 10위) → 최근 본 제품(있을 때만)
     화면 전체가 한 번에 스크롤되고, 맨 위에서 아래로 당기면 트렌드를 새로고침한다.
 -->
 <androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -36,47 +37,73 @@
                     app:navigationContentDescription="@string/drawer_open"
                     app:navigationIcon="@drawable/ic_menu">
 
-                    <!-- 앱 이름: 굵은 글씨 (기본 툴바 제목은 MainActivity에서 끈다) -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center_vertical"
-                        android:letterSpacing="-0.02"
-                        android:text="@string/app_name"
-                        android:textColor="@color/brand_text"
-                        android:textSize="21sp"
-                        android:textStyle="bold" />
+                    <!-- 홈 C: 오른쪽 위 가격 알림 (앱 이름은 아래 큰 제목 위에 작게) -->
+                    <ImageButton
+                        android:id="@+id/home_alert_button"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="end"
+                        android:layout_marginEnd="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/home_c_alerts"
+                        android:src="@drawable/ic_bell"
+                        app:tint="@color/ink" />
                 </com.google.android.material.appbar.MaterialToolbar>
 
+                <!-- 홈 C: 작은 앱 이름 + 큰 질문 제목 -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginHorizontal="16dp"
                     android:layout_marginTop="8dp"
-                    android:text="@string/home_greeting"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="24sp"
+                    android:letterSpacing="-0.02"
+                    android:text="@string/app_name"
+                    android:textColor="@color/brand"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
-                <!-- 검색창: 흰 바탕 · 윤곽선 · 가장 둥근 모서리 (디자인 시스템 radius_lg) -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="2dp"
+                    android:maxLines="1"
+                    android:text="@string/home_c_title"
+                    android:textColor="@color/ink"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="26sp"
+                    app:autoSizeMinTextSize="20sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform" />
+
+                <!-- 홈 C: 큰 검색창. 왼쪽 돋보기 = 검색, 오른쪽 주황 동그라미 = 가격표 찍기(매장 모드) -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="60dp"
                     android:layout_marginHorizontal="16dp"
                     android:layout_marginTop="16dp"
                     app:cardBackgroundColor="@color/card"
                     app:cardCornerRadius="@dimen/radius_lg"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/line_strong"
-                    app:strokeWidth="1dp">
+                    app:strokeColor="@color/ink"
+                    app:strokeWidth="1.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="20dp"
-                        android:paddingEnd="4dp">
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp">
+
+                        <ImageButton
+                            android:id="@+id/home_search_button"
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/search"
+                            android:src="@drawable/ic_search_line" />
 
                         <EditText
                             android:id="@+id/home_search_input"
@@ -85,123 +112,42 @@
                             android:layout_weight="1"
                             android:autofillHints="@null"
                             android:background="@null"
-                            android:hint="@string/home_search_hint"
+                            android:hint="@string/home_c_search_hint"
                             android:imeOptions="actionSearch"
                             android:inputType="text"
                             android:maxLines="1"
-                            android:textSize="15sp" />
+                            android:textColor="@color/ink"
+                            android:textColorHint="@color/ink_3"
+                            android:textSize="16sp" />
 
-                        <ImageButton
-                            android:id="@+id/home_search_button"
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/search"
-                            android:src="@android:drawable/ic_menu_search"
-                            app:tint="@color/brand_text" />
-
-                        <!-- F-16 모델명 스캔 -->
+                        <!-- 가격표 찍기 → 매장 모드 (아이디는 예전 스캔 버튼 그대로) -->
                         <ImageButton
                             android:id="@+id/home_scan_button"
                             android:layout_width="44dp"
                             android:layout_height="44dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/scan_open"
-                            android:src="@android:drawable/ic_menu_camera"
-                            app:tint="@color/brand_text" />
+                            android:background="@drawable/bg_scan_circle"
+                            android:contentDescription="@string/home_c_store"
+                            android:src="@drawable/ic_camera_on_brand" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- ── 확장: 매장 모드 (홈의 대표 행동, 옅은 주황 카드) ── -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/home_store_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:layout_marginTop="12dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:cardBackgroundColor="@color/brand_container"
-                    app:cardCornerRadius="@dimen/radius_lg"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="20dp"
-                        android:paddingTop="16dp"
-                        android:paddingEnd="16dp"
-                        android:paddingBottom="16dp">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/home_store_title"
-                                android:textColor="@color/on_brand_container"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:lineSpacingExtra="3dp"
-                                android:text="@string/home_store_desc"
-                                android:textColor="@color/on_brand_container"
-                                android:textSize="15sp" />
-                        </LinearLayout>
-
-                        <Button
-                            android:id="@+id/home_store_button"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_store_button"
-                            app:icon="@android:drawable/ic_menu_camera"
-                            app:iconSize="18dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- ── F-03 카테고리: 가로로 스크롤 (제목 없이 검색창 바로 아래) ── -->
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:clipToPadding="false"
-                    android:paddingHorizontal="16dp"
-                    android:scrollbars="none">
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/home_category_group"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:singleLine="true" />
-                </HorizontalScrollView>
-
-                <!-- ── F-08 최근 본 제품 (기록이 있을 때만 보임) ── -->
                 <TextView
-                    android:id="@+id/home_recent_title"
-                    style="@style/HomeSectionTitle"
-                    android:text="@string/recent_title"
-                    android:visibility="gone" />
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="36dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/home_c_scan_hint"
+                    android:textColor="@color/ink_2"
+                    android:textSize="12sp" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/home_recent_list"
+                <!-- ── F-03 홈 C: 품목 아이콘 4칸 × 2줄 (MainActivity.setupCategoryGrid가 채운다) ── -->
+                <GridLayout
+                    android:id="@+id/home_category_grid"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:clipToPadding="false"
-                    android:nestedScrollingEnabled="false"
-                    android:paddingHorizontal="16dp"
-                    android:visibility="gone" />
+                    android:layout_marginHorizontal="12dp"
+                    android:layout_marginTop="20dp"
+                    android:columnCount="4" />
 
                 <!-- ── F-02 트렌드 TOP10 ── -->
                 <TextView
@@ -214,11 +160,16 @@
                     android:minHeight="200dp">
 
                     <!-- 화면 전체가 스크롤되므로 목록 자체는 스크롤하지 않는다 -->
+                    <!-- 홈 C4: 카드 하나 안에 같은 크기 줄 (1~5위, "10위까지 보기"로 펼침) -->
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/home_trend_list"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="16dp"
+                        android:background="@drawable/bg_trend_list"
                         android:nestedScrollingEnabled="false"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
                         android:visibility="gone" />
 
                     <!-- 로딩 · 오류 상태: 위에 안내 문구, 아래에 목록 모양의 빈 카드(스켈레톤) -->
@@ -250,18 +201,48 @@
                             android:id="@+id/home_skeleton"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="16dp"
                             android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_trend_list"
                             android:orientation="vertical"
                             android:visibility="gone">
 
-                            <include layout="@layout/item_trend_skeleton" />
+                            <include layout="@layout/item_trend_row_skeleton" />
 
-                            <include layout="@layout/item_trend_skeleton" />
+                            <include layout="@layout/item_trend_row_skeleton" />
 
-                            <include layout="@layout/item_trend_skeleton" />
+                            <include layout="@layout/item_trend_row_skeleton" />
                         </LinearLayout>
                     </LinearLayout>
                 </FrameLayout>
+
+                <!-- 5위까지 보이다가 누르면 10위까지 펼침 (트렌드가 6개 이상일 때만 보임) -->
+                <Button
+                    android:id="@+id/home_trend_more"
+                    style="@style/Widget.Gajeon.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/home_c4_more"
+                    android:visibility="gone" />
+
+                <!-- ── F-08 최근 본 제품 (기록이 있을 때만 보임) ── -->
+                <TextView
+                    android:id="@+id/home_recent_title"
+                    style="@style/HomeSectionTitle"
+                    android:text="@string/recent_title"
+                    android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/home_recent_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipToPadding="false"
+                    android:nestedScrollingEnabled="false"
+                    android:paddingHorizontal="16dp"
+                    android:visibility="gone" />
+
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
