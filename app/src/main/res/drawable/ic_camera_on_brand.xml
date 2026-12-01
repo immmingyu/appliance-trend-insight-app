@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 가격표 찍기 카메라 아이콘 (주황 동그라미 위 글자색 on_brand) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M3,8A2,2 0,0 1,5 6H7L9,4H15L17,6H19A2,2 0,0 1,21 8V18A2,2 0,0 1,19 20H5A2,2 0,0 1,3 18Z"
+        android:strokeColor="@color/on_brand"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2" />
+    <path
+        android:pathData="M12,9.5a3.5,3.5 0,1 1,0 7a3.5,3.5 0,1 1,0 -7"
+        android:strokeColor="@color/on_brand"
+        android:strokeWidth="2" />
+</vector>
