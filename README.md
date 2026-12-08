@@ -1,100 +1,81 @@
-# 가전 구매 타이밍 알리미
+# 가전무쌍
 
-가전 모델을 검색하면 **지금 사도 되는 가격인지** 알려주고, 원하는 가격이 되면 **알림**을 주는 안드로이드 앱입니다.
-매장에서 가격표 앞에 섰을 때 휴대폰으로 바로 확인하는 상황을 기준으로 만들었습니다.
+가전 가격이 **지금 살 만한 가격인지** 알려 주는 안드로이드 앱입니다.
+매장에서 가격표 사진 한 장만 찍으면 최근 30일 가격 흐름을 바탕으로 "지금 사세요"부터 "기다리세요"까지 판단해 줍니다.
 
-- 플랫폼: Android 8.0 (API 26) 이상
-- 언어: Java · Android Studio
-- 서버: 직접 개발한 가전 데이터 API 서버 (FastAPI · Render)와 연동
+- 플랫폼: Android 7.0 (API 24) 이상
+- 언어 · 도구: Java · Android Studio
+- 서버: 직접 구축한 가전 데이터 API 서버 (FastAPI · `https://api-gajeon.junyoungp.dev/`)
 
 ## 주요 기능
 
 | 기능 | 설명 |
 | --- | --- |
-| 트렌드 TOP10 | 지금 관심이 높은 가전 순위와 AI가 쓴 트렌드 이유 |
-| 제품 검색 | 모델명 · 품목 검색, 카테고리 칩, 정렬, 무한 스크롤 |
-| 제품 리포트 | AI 구매 분석(점수 · 장단점 · 주의점 · 추천 대상), 실사용 후기, 관련 뉴스 |
-| 구매 타이밍 | 최근 30일 최저가 그래프, 구매 판단(최고 · 좋음 · 보통 · 대기), 품목 평균 비교, 검색 관심도 |
-| 제품 비교 | 두 제품의 최저가 · 판매처 · 리뷰 비교표, AI 장단점 비교 (로그인) |
-| AI 추천 | 품목 · 예산 · 사용 환경을 고르면 AI가 제품 3개를 이유와 함께 추천 |
-| 가격 알림 | 목표 가격 등록 · 목록 · 삭제, 하루 1회 자동 확인 후 휴대폰 알림 (로그인) |
-| 최근 본 제품 | 본 제품을 기기에 저장해 홈과 마이페이지에 표시 |
-| 회원 | 이메일 인증 회원가입, 로그인 유지(7일), 마이페이지 |
+| 매장 모드 | 가격표 사진 한 장으로 모델명 인식 → 검색 → 구매 판단까지 한 번에 (카메라 · 갤러리 · 파일) |
+| 가전무쌍 점수 | 30일 평균 대비 가격, 최저가 갱신, 7일 흐름, 검색 관심도, 출시가 대비 할인으로 계산하는 0~100점 판단과 근거 |
+| 트렌드 TOP10 | 관심이 높은 가전 순위와 AI가 쓴 이유 · 태그 (5위까지, "10위까지 보기") |
+| 제품 검색 | 정렬, 무한 스크롤, 소모품 자동 제외, 0건이면 단계적 재검색과 다음 검색어 제안 |
+| 제품 리포트 | 가격, AI 구매 분석, 실사용 후기, 관련 뉴스 |
+| 구매 타이밍 | 30일 최저가 그래프, 구매 판단, 품목 평균 비교, 검색 관심도 |
+| 제품 비교 | 두 제품의 최저가 · 판매처 · 리뷰 비교표와 AI 장단점 비교 |
+| 모델명 스캔 | 사진 속 글자를 기기 안에서 읽어(ML Kit) 모델명 후보 제시 |
+| AI 추천 · AI 상담 | 품목 · 예산 · 사용 환경별 추천, 이어지는 질문을 이해하는 대화형 상담 |
+| 가격 알림 | 목표 가격 등록 · 목록 · 삭제, 도달하면 서버가 푸시 알림(FCM) |
+| 오프라인 캐시 | 연결이 끊기거나 서버 오류일 때 저장된 결과와 안내 표시 |
+| 회원 | 이메일 인증 가입, 카카오 · Google 로그인, 비밀번호 변경, 회원 탈퇴, 약관 동의 |
+| 사업자 | 승인된 사업자의 가격 모니터 · 시장 분석 |
 
 ## 화면 구성
 
 ```
-시작 → 홈 ─┬─ 제품 목록 → 제품 리포트 ─┬─ 구매 타이밍 → (가격 알림 등록)
-           │                              └─ 제품 비교 → 제품 목록(고르기 모드)
-           ├─ AI 추천 → 제품 리포트
-           ├─ 가격 알림
-           └─ 마이페이지 ─┬─ 로그인 → 회원가입
-                          └─ 가격 알림
+시작 → 앱 소개 → 홈 ─┬─ 매장 모드 → 구매 타이밍
+                    ├─ 제품 목록 → 제품 리포트 ─┬─ 구매 타이밍 → 가격 알림 등록
+                    │                            └─ 제품 비교
+                    ├─ AI 추천 · AI 상담
+                    ├─ 가격 알림
+                    └─ 마이페이지 ─┬─ 로그인 → 회원가입
+                                   └─ 사업자: 가격 모니터 · 시장 분석
 ```
 
 | 화면 | 액티비티 |
 | --- | --- |
-| 시작 | `SplashActivity` |
+| 시작 · 앱 소개 | `SplashActivity`, `OnboardingActivity` |
 | 홈 | `MainActivity` |
-| 제품 목록 | `ProductListActivity` |
-| 제품 리포트 | `ProductDetailActivity` |
-| 구매 타이밍 | `TimingActivity` |
-| 제품 비교 | `CompareActivity` |
-| AI 추천 | `RecommendActivity` |
+| 제품 목록 · 리포트 | `ProductListActivity`, `ProductDetailActivity` |
+| 구매 타이밍 · 비교 | `TimingActivity`, `CompareActivity` |
+| 매장 모드 · 스캔 | `StoreModeActivity`, `ScanActivity` |
+| AI 추천 · 상담 | `RecommendActivity`, `ChatActivity` |
 | 가격 알림 | `AlertListActivity` |
-| 마이페이지 | `MyPageActivity` |
-| 로그인 | `LoginActivity` |
-| 회원가입 | `SignUpActivity` |
-
-## 프로젝트 구조
-
-```
-app/src/main/java/com/example/gajeontiming/
-├── *Activity.java        화면
-├── GajeonApp.java        앱 시작 시 초기화 (로그인 저장소, 알림 채널, 하루 1회 확인 예약)
-├── adapter/              RecyclerView 어댑터 (트렌드, 제품, 최근 본 제품, 추천, 알림)
-├── alert/                가격 알림 확인 작업(WorkManager)과 알림 표시
-├── auth/                 로그인 토큰 저장 (SharedPreferences)
-├── data/                 최근 본 제품 저장 (SQLite)
-├── model/                서버 응답 · 요청 데이터
-└── network/              Retrofit 서버 통신, 토큰 자동 첨부, 오류 문구 처리
-```
-
-## 기술 스택
-
-| 구분 | 사용 |
-| --- | --- |
-| 화면 | XML 레이아웃, RecyclerView, Material Components (카드 · 칩 · 툴바) |
-| 서버 통신 | Retrofit2 + Gson, OkHttp (대기 90초, 토큰 자동 첨부) |
-| 이미지 | Glide |
-| 그래프 | MPAndroidChart |
-| 기기 저장 | SharedPreferences (로그인), SQLite (최근 본 제품) |
-| 백그라운드 · 알림 | WorkManager, NotificationCompat |
+| 회원 | `LoginActivity`, `SignUpActivity`, `SocialSignupActivity`, `ChangePasswordActivity`, `MyPageActivity`, `PendingApprovalActivity` |
+| 사업자 | `PriceMonitorActivity`, `MarketSearchActivity`, `MarketAnalysisActivity` |
 
 ## 실행 방법
 
-1. 이 저장소를 Android Studio에서 엽니다. (File > New > Project from Version Control)
-2. Gradle Sync가 끝날 때까지 기다립니다.
-3. 에뮬레이터 또는 실제 기기(Android 8.0 이상)에서 실행합니다.
+1. Android Studio에서 이 폴더를 엽니다.
+2. Gradle 동기화가 끝나면 기기나 에뮬레이터를 연결하고 실행합니다.
 
-- 서버 주소는 `network/ApiClient.java`의 `BASE_URL`에 있습니다.
-- 서버가 무료 플랜이라 한동안 요청이 없으면 잠듭니다. 첫 실행 때 시작 화면에서 최대 1분 정도 기다릴 수 있습니다.
-- 안드로이드 13 이상에서는 가격 알림을 받으려면 알림 권한을 허용해야 합니다.
+아래 설정 파일은 보안상 저장소에 포함하지 않았습니다. 없어도 빌드와 핵심 기능은 동작하고, 해당 기능만 꺼집니다.
 
-## 사용하는 서버 API
-
-| API | 용도 | 로그인 |
+| 파일 | 넣는 값 | 없을 때 |
 | --- | --- | --- |
-| `GET /` | 서버 연결 확인 | |
-| `GET /api/trend` | 트렌드 TOP10 | |
-| `GET /api/naver/products` | 제품 검색 | |
-| `GET /api/ai-analysis` | AI 구매 분석 + 실사용 후기 | |
-| `GET /api/report` | 관련 뉴스 | |
-| `GET /api/timing` | 30일 가격 이력 + 구매 판단 | |
-| `GET /api/price-position` | 품목 평균 대비 위치 | |
-| `GET /api/best-price` | 지금 최저가 | |
-| `GET /api/recommend` | AI 추천 | |
-| `GET /api/ai-compare` | AI 장단점 비교 | 필요 |
-| `POST /api/auth/*` | 인증번호 · 회원가입 · 로그인 | |
-| `GET /api/user/me` | 내 정보 | 필요 |
-| `GET · POST · DELETE /api/user/alerts` | 가격 알림 관리 | 필요 |
+| `local.properties` | `KAKAO_NATIVE_APP_KEY`, `GOOGLE_WEB_CLIENT_ID` | 카카오 · Google 로그인 버튼이 숨겨짐 |
+| `app/google-services.json` | Firebase 설정 | 푸시 알림만 꺼짐 |
+
+## 사용 기술
+
+- 네트워크: Retrofit2 · OkHttp · Gson (OkHttp 캐시로 오프라인 표시)
+- 글자 인식: ML Kit 텍스트 인식(한국어)
+- 그래프 · 이미지: MPAndroidChart · Glide
+- 저장: SQLite (최근 본 제품), SharedPreferences (로그인 토큰)
+- 알림 · 백그라운드: Firebase Cloud Messaging · WorkManager
+- 로그인: 카카오 로그인 SDK · Credential Manager(Google)
+
+## 테스트
+
+판단 규칙은 JUnit 단위 테스트로 검증합니다 (`app/src/test`).
+
+```
+./gradlew test
+```
+
+모델명 판별, 소모품 판별, 단계적 재검색, 검색어 제안, 가전무쌍 점수, 매장 모드 매칭, 오프라인 캐시 등 85개 사례가 있습니다.
